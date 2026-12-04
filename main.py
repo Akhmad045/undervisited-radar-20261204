@@ -144,8 +144,11 @@ def main():
     if len(sys.argv) >= 3:
         in_path, out_path = sys.argv[1], sys.argv[2]
     else:
-        in_dir = os.environ.get("INPUT_DIR", "/input")
-        out_dir = os.environ.get("OUTPUT_DIR", "/output")
+        # The container mounts the case at /input and /output. The local
+        # process driver stands in for those mounts with env vars
+        # (MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR), so honor them first.
+        in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+        out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
         names = sorted(f for f in os.listdir(in_dir) if f.endswith(".in"))
         if not names:
             raise SystemExit("no .in file in %s" % in_dir)
